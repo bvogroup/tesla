@@ -238,7 +238,7 @@ const load = key => { try { return JSON.parse(localStorage.getItem(key)); } catc
 const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
 
 function linkTile(name, url, color) {
-  const a = make('a', { className: 'tile', href: url, textContent: name });
+  const a = make('a', { className: 'tile', href: fullScreenUrl(url), textContent: name });
   if (color) a.style.setProperty('--c', color);
   return make('li', {}, a);
 }
@@ -265,9 +265,14 @@ $('fs-button').onclick = () => {
     $('fs-help').textContent = 'Dit werkt pas als de pagina online staat.';
     return;
   }
-  const back = location.origin + location.pathname + '?vol=1' + location.hash;
-  location.href = 'https://www.youtube.com/redirect?q=' + encodeURIComponent(back);
+  location.href = fullScreenUrl(location.origin + location.pathname + '?vol=1' + location.hash);
 };
+// Staan we nog niet in het schermvullende venster, dan gaat elke site via de omweg.
+// YouTube zelf hoeft dat niet: dat opent de Tesla al schermvullend.
+function fullScreenUrl(address) {
+  const isYouTube = /(^|\.)(youtube\.com|youtu\.be)$/.test(new URL(address).hostname);
+  return full || isYouTube ? address : 'https://www.youtube.com/redirect?q=' + encodeURIComponent(address);
+}
 
 // --- Onderdelen ---
 const VIEWS = ['kijken', 'radio', 'spelletjes'];
@@ -320,7 +325,7 @@ $('search').onsubmit = event => {
   const address = addressFrom(event.target.elements.search_query.value);
   if (!address) return;
   event.preventDefault();
-  location.href = address;
+  location.href = fullScreenUrl(address);
 };
 function nameFrom(address) {
   const url = new URL(address);
