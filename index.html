@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mijn YouTube</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d6001c'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='white'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0c0c0e;
+    --tile: #1d1d21;
+    --tile-press: #2c2c32;
+    --line: #77777f;
+    --text: #f5f3f0;
+    --muted: #b3b0ab;
+    --red: #d6001c;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 20px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 32px 64px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-bottom: 32px; }
+  h1 { margin: 0; font-size: 40px; letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 0; font-size: 26px; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+
+  button, input, .tile { font: inherit; color: inherit; border-radius: 14px; }
+  button {
+    min-height: 64px; padding: 0 28px; border: 0;
+    background: var(--tile); font-weight: 600; cursor: pointer;
+  }
+  button:active, .tile:active { background: var(--tile-press); }
+  .primary { background: var(--red); color: #fff; }
+  .primary:active { background: #ad0017; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  #fs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-left: auto; }
+  #fs p { max-width: 24em; font-size: 18px; }
+
+  form { display: flex; flex-wrap: wrap; gap: 12px; }
+  input {
+    flex: 1 1 260px; min-width: 0; min-height: 64px; padding: 0 22px;
+    background: #141417; border: 2px solid var(--line);
+  }
+  input::placeholder { color: var(--muted); opacity: 1; }
+  #search input { min-height: 80px; font-size: 26px; }
+  #search button { min-height: 80px; padding: 0 40px; font-size: 24px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .grid li { display: flex; gap: 4px; min-width: 0; }
+  .tile {
+    flex: 1; min-width: 0; min-height: 112px; padding: 20px 24px;
+    display: flex; align-items: center;
+    background: var(--tile); text-decoration: none;
+    font-size: 24px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere;
+  }
+  .remove { flex: 0 0 64px; padding: 0; font-size: 28px; font-weight: 400; color: var(--muted); }
+
+  #links { margin-top: 24px; }
+  .own { margin-top: 48px; }
+  .own-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
+  #add { margin-bottom: 16px; }
+  #status { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 16px; }
+
+  @media (max-width: 600px) {
+    main { padding: 20px 16px 48px; }
+    #fs { margin-left: 0; }
+    #search button { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Mijn YouTube</h1>
+    <div id="fs">
+      <p class="muted" id="fs-help">YouTube vraagt of je door wilt. Tik daar op ‘Naar site’.</p>
+      <button class="primary" id="fs-button" type="button">Volledig scherm</button>
+    </div>
+  </header>
+
+  <form id="search" action="https://www.youtube.com/results" method="get" role="search">
+    <input type="search" name="search_query" aria-label="Zoeken op YouTube" placeholder="Zoeken op YouTube" autocomplete="off" required>
+    <button class="primary" type="submit">Zoeken</button>
+  </form>
+
+  <ul class="grid" id="links"></ul>
+
+  <section class="own" aria-labelledby="own-title">
+    <div class="own-head">
+      <h2 id="own-title">Mijn kanalen</h2>
+      <button type="button" id="add-toggle" aria-expanded="false" aria-controls="add">Kanaal toevoegen</button>
+    </div>
+    <form id="add" hidden novalidate>
+      <input id="add-link" aria-label="Kanaal of YouTube-link" placeholder="@kanaal of YouTube-link" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input id="add-name" aria-label="Naam, mag leeg blijven" placeholder="Naam (mag leeg)" autocomplete="off" maxlength="40">
+      <button class="primary" type="submit">Bewaren</button>
+    </form>
+    <div id="status" role="status" hidden>
+      <span id="status-text"></span>
+      <button type="button" id="undo" hidden>Ongedaan maken</button>
+    </div>
+    <p class="muted" id="empty">Nog geen kanalen. Voeg je favorieten toe, dan staan ze hier klaar.</p>
+    <ul class="grid" id="own"></ul>
+  </section>
+</main>
+
+<script>
+// Vaste knoppen. Regel toevoegen of weghalen is genoeg om de pagina aan te passen.
+const LINKS = [
+  ['Startpagina', 'https://www.youtube.com/'],
+  ['Abonnementen', 'https://www.youtube.com/feed/subscriptions'],
+  ['Later bekijken', 'https://www.youtube.com/playlist?list=WL'],
+  ['Geschiedenis', 'https://www.youtube.com/feed/history'],
+  ['Afspeellijsten', 'https://www.youtube.com/feed/playlists'],
+  ['YouTube Music', 'https://music.youtube.com/'],
+];
+
+const $ = id => document.getElementById(id);
+
+// --- Volledig scherm ---
+// De Tesla opent YouTube schermvullend. Via de doorverwijspagina van YouTube
+// komen we in datzelfde venster hier terug, herkenbaar aan ?vol=1.
+const params = new URLSearchParams(location.search);
+let full = params.has('vol');
+try {
+  if (full) sessionStorage.setItem('vol', '1');
+  else full = sessionStorage.getItem('vol') === '1';
+} catch {}
+if (params.has('vol')) history.replaceState(null, '', location.pathname);
+$('fs').hidden = full;
+
+$('fs-button').addEventListener('click', () => {
+  if (!location.protocol.startsWith('http')) {
+    $('fs-help').textContent = 'Dit werkt pas als de pagina online staat.';
+    return;
+  }
+  const back = location.origin + location.pathname + '?vol=1';
+  location.href = 'https://www.youtube.com/redirect?q=' + encodeURIComponent(back);
+});
+
+// --- Tegels ---
+function tile(name, url) {
+  const li = document.createElement('li');
+  const a = document.createElement('a');
+  a.className = 'tile';
+  a.href = url;
+  a.textContent = name;
+  li.append(a);
+  return li;
+}
+$('links').append(...LINKS.map(([name, url]) => tile(name, url)));
+
+// --- Eigen kanalen, bewaard in deze browser ---
+const KEY = 'mijn-youtube-kanalen';
+let own = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY));
+  if (Array.isArray(saved)) own = saved.filter(c => c && typeof c.name === 'string' && toYouTubeUrl(c.url));
+} catch {}
+
+function toYouTubeUrl(text) {
+  text = String(text || '').trim();
+  if (/^@\S+$/.test(text)) return 'https://www.youtube.com/' + text;
+  try {
+    const url = new URL(/^https?:\/\//i.test(text) ? text : 'https://' + text);
+    const ok = url.hostname === 'youtu.be' || url.hostname === 'youtube.com' || url.hostname.endsWith('.youtube.com');
+    if (!ok) return null;
+    url.protocol = 'https:';
+    return url.href;
+  } catch { return null; }
+}
+
+function nameFrom(url) {
+  const part = new URL(url).pathname.split('/')[1] || '';
+  try { return part.startsWith('@') ? decodeURIComponent(part) : 'YouTube-link'; }
+  catch { return part; }
+}
+
+function say(text, undo) {
+  $('status').hidden = !text;
+  $('status-text').textContent = text;
+  $('undo').hidden = !undo;
+  $('undo').onclick = undo || null;
+}
+
+function save() {
+  render();
+  try { localStorage.setItem(KEY, JSON.stringify(own)); return true; }
+  catch { return false; }
+}
+
+function render() {
+  $('empty').hidden = own.length > 0;
+  $('own').replaceChildren(...own.map((channel, index) => {
+    const li = tile(channel.name, channel.url);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', channel.name + ' verwijderen');
+    remove.onclick = () => {
+      own.splice(index, 1);
+      save();
+      say(channel.name + ' is verwijderd.', () => { own.splice(index, 0, channel); save(); say(''); });
+    };
+    li.append(remove);
+    return li;
+  }));
+}
+
+$('add-toggle').addEventListener('click', () => {
+  const open = $('add').hidden;
+  $('add').hidden = !open;
+  $('add-toggle').setAttribute('aria-expanded', open);
+  $('add-toggle').textContent = open ? 'Sluiten' : 'Kanaal toevoegen';
+  say('');
+  if (open) $('add-link').focus();
+});
+
+$('add').addEventListener('submit', event => {
+  event.preventDefault();
+  const url = toYouTubeUrl($('add-link').value);
+  if (!url) {
+    say('Dat is geen YouTube-adres. Typ een kanaal met @ ervoor, of plak een link van youtube.com.');
+    $('add-link').focus();
+    return;
+  }
+  const name = $('add-name').value.trim() || nameFrom(url);
+  own.push({ name, url });
+  const stored = save();
+  $('add').reset();
+  say(stored ? name + ' is toegevoegd.' : name + ' staat erbij, maar deze browser kan het niet bewaren.');
+});
+
+render();
+</script>
+</body>
+</html>
