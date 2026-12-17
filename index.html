@@ -4,102 +4,117 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Mijn YouTube</title>
+<title>Mijn Theater</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d6001c'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='white'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #0c0c0e;
-    --tile: #1d1d21;
-    --tile-press: #2c2c32;
-    --line: #77777f;
-    --text: #f5f3f0;
-    --muted: #b3b0ab;
-    --red: #d6001c;
+    --bg: #0c0c0e; --tile: #1d1d21; --press: #2c2c32; --line: #77777f;
+    --text: #f5f3f0; --muted: #b3b0ab; --red: #d6001c;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
+    margin: 0; background: var(--bg); color: var(--text);
     font: 20px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  main { max-width: 1240px; margin: 0 auto; padding: 32px 32px 64px; }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-bottom: 32px; }
-  h1 { margin: 0; font-size: 40px; letter-spacing: -0.02em; line-height: 1.1; }
-  h2 { margin: 0; font-size: 26px; }
+  body { --stage: max(260px, 100vh - 270px); }
+  body.playing { --stage: max(260px, 100vh - 380px); padding-bottom: 112px; }
+  main, .bar { max-width: 1400px; margin: 0 auto; padding: 0 32px; }
+  main { padding-bottom: 64px; }
+  h1 { margin: 0; font-size: 32px; letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { margin: 40px 0 16px; font-size: 24px; line-height: 1.2; }
   p { margin: 0; }
   .muted { color: var(--muted); }
 
-  button, input, .tile { font: inherit; color: inherit; border-radius: 14px; }
-  button {
-    min-height: 64px; padding: 0 28px; border: 0;
-    background: var(--tile); font-weight: 600; cursor: pointer;
-  }
-  button:active, .tile:active { background: var(--tile-press); }
+  button, input, .tile, nav a { font: inherit; color: inherit; border-radius: 14px; }
+  button { min-height: 64px; padding: 0 28px; border: 0; background: var(--tile); font-weight: 600; cursor: pointer; }
+  button:active { background: var(--press); }
   .primary { background: var(--red); color: #fff; }
   .primary:active { background: #ad0017; }
   :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding-top: 24px; padding-bottom: 24px; }
+  nav { display: flex; gap: 8px; }
+  nav a { min-height: 64px; padding: 0 28px; display: flex; align-items: center; font-weight: 600; text-decoration: none; color: var(--muted); }
+  nav a[aria-current] { background: var(--tile); color: var(--text); }
   #fs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-left: auto; }
-  #fs p { max-width: 24em; font-size: 18px; }
+  #fs p { max-width: 19em; font-size: 17px; }
 
   form { display: flex; flex-wrap: wrap; gap: 12px; }
-  input {
-    flex: 1 1 260px; min-width: 0; min-height: 64px; padding: 0 22px;
-    background: #141417; border: 2px solid var(--line);
-  }
+  input { flex: 1 1 260px; min-width: 0; min-height: 64px; padding: 0 22px; background: #141417; border: 2px solid var(--line); }
   input::placeholder { color: var(--muted); opacity: 1; }
-  #search input { min-height: 80px; font-size: 26px; }
-  #search button { min-height: 80px; padding: 0 40px; font-size: 24px; }
+  #search input, #search button { min-height: 76px; font-size: 24px; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
   .grid li { display: flex; gap: 4px; min-width: 0; }
   .tile {
-    flex: 1; min-width: 0; min-height: 112px; padding: 20px 24px;
-    display: flex; align-items: center;
-    background: var(--tile); text-decoration: none;
-    font-size: 24px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere;
+    flex: 1; min-width: 0; min-height: 96px; padding: 16px 22px; display: flex; align-items: center; text-align: left;
+    background: var(--c, var(--tile)); color: #fff; text-decoration: none;
+    font-size: 22px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere;
   }
+  .tile:active { background: var(--c, var(--press)); filter: brightness(1.25); }
+  .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #fff; }
   .remove { flex: 0 0 64px; padding: 0; font-size: 28px; font-weight: 400; color: var(--muted); }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin: 40px 0 16px; }
+  .head h2 { margin: 0; }
+  #add, #status { margin-bottom: 16px; }
+  #status { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  .note { margin-top: 32px; }
 
-  #links { margin-top: 24px; }
-  .own { margin-top: 48px; }
-  .own-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
-  #add { margin-bottom: 16px; }
-  #status { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 16px; }
+  #player { position: fixed; inset: auto 0 0; background: #17171a; border-top: 1px solid #34343a; }
+  #player .bar { padding-top: 16px; padding-bottom: 16px; flex-wrap: nowrap; justify-content: space-between; }
+  #player strong { display: block; font-size: 24px; line-height: 1.2; }
 
-  @media (max-width: 600px) {
-    main { padding: 20px 16px 48px; }
+  .game { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  .stage { position: relative; flex: 0 1 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .side { flex: 1 1 260px; max-width: 360px; display: grid; gap: 16px; }
+  .score { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .board { display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 10px; width: min(560px, 100vw - 32px, var(--stage)); aspect-ratio: 1; }
+  .cell { display: grid; place-items: center; border-radius: 12px; background: var(--tile); font-weight: 700; font-size: clamp(24px, 5vh, 44px); font-variant-numeric: tabular-nums; color: #fff; }
+  button.cell { min-height: 0; padding: 0; }
+  canvas { display: block; width: min(780px, 100vw - 32px, var(--stage) * 20 / 13); height: auto; background: var(--tile); border-radius: 14px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pad button { min-height: 72px; padding: 0; font-size: 28px; }
+  .lock { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; background: rgba(12,12,14,.92); border-radius: 14px; font-size: 26px; font-weight: 600; }
+
+  @media (max-width: 700px) {
+    main, .bar { padding-left: 16px; padding-right: 16px; }
+    nav a { padding: 0 18px; }
     #fs { margin-left: 0; }
     #search button { flex: 1 1 100%; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .tile { padding: 14px; font-size: 18px; }
   }
 </style>
 </head>
 <body>
+<header class="bar">
+  <h1>Mijn Theater</h1>
+  <nav aria-label="Onderdelen">
+    <a href="#kijken">Kijken</a>
+    <a href="#radio">Radio</a>
+    <a href="#spelletjes">Spelletjes</a>
+  </nav>
+  <div id="fs">
+    <p class="muted" id="fs-help">YouTube vraagt of je door wilt. Tik daar op ‘Naar site’.</p>
+    <button class="primary" id="fs-button" type="button">Volledig scherm</button>
+  </div>
+</header>
+
 <main>
-  <header>
-    <h1>Mijn YouTube</h1>
-    <div id="fs">
-      <p class="muted" id="fs-help">YouTube vraagt of je door wilt. Tik daar op ‘Naar site’.</p>
-      <button class="primary" id="fs-button" type="button">Volledig scherm</button>
-    </div>
-  </header>
+  <section id="view-kijken" aria-label="Kijken">
+    <form id="search" action="https://www.youtube.com/results" method="get" role="search">
+      <input type="search" name="search_query" aria-label="Zoeken op YouTube" placeholder="Zoeken op YouTube" autocomplete="off" required>
+      <button class="primary" type="submit">Zoeken</button>
+    </form>
+    <div id="watch"></div>
 
-  <form id="search" action="https://www.youtube.com/results" method="get" role="search">
-    <input type="search" name="search_query" aria-label="Zoeken op YouTube" placeholder="Zoeken op YouTube" autocomplete="off" required>
-    <button class="primary" type="submit">Zoeken</button>
-  </form>
-
-  <ul class="grid" id="links"></ul>
-
-  <section class="own" aria-labelledby="own-title">
-    <div class="own-head">
-      <h2 id="own-title">Mijn kanalen</h2>
-      <button type="button" id="add-toggle" aria-expanded="false" aria-controls="add">Kanaal toevoegen</button>
+    <div class="head">
+      <h2 id="own-title">Mijn knoppen</h2>
+      <button type="button" id="add-toggle" aria-expanded="false" aria-controls="add">Knop toevoegen</button>
     </div>
     <form id="add" hidden novalidate>
-      <input id="add-link" aria-label="Kanaal of YouTube-link" placeholder="@kanaal of YouTube-link" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input id="add-link" aria-label="Webadres of YouTube-kanaal" placeholder="Webadres of @kanaal" autocomplete="off" autocapitalize="off" spellcheck="false">
       <input id="add-name" aria-label="Naam, mag leeg blijven" placeholder="Naam (mag leeg)" autocomplete="off" maxlength="40">
       <button class="primary" type="submit">Bewaren</button>
     </form>
@@ -107,23 +122,132 @@
       <span id="status-text"></span>
       <button type="button" id="undo" hidden>Ongedaan maken</button>
     </div>
-    <p class="muted" id="empty">Nog geen kanalen. Voeg je favorieten toe, dan staan ze hier klaar.</p>
-    <ul class="grid" id="own"></ul>
+    <p class="muted" id="empty">Nog leeg. Voeg een site of YouTube-kanaal toe, dan staat die hier klaar.</p>
+    <ul class="grid" id="own" aria-labelledby="own-title"></ul>
+    <p class="muted note">Kijk alleen als je stilstaat.</p>
+  </section>
+
+  <section id="view-radio" aria-label="Radio" hidden>
+    <h2>Zenders</h2>
+    <ul class="grid" id="stations"></ul>
+    <div id="music"></div>
+  </section>
+
+  <section id="view-spelletjes" aria-label="Spelletjes" hidden>
+    <div id="menu">
+      <h2>Kies een spel</h2>
+      <ul class="grid" id="games"></ul>
+      <p class="muted note">Speel alleen als je stilstaat. Als je locatie delen toestaat, pauzeert het spel vanzelf zodra je rijdt. Je locatie blijft in deze browser.</p>
+    </div>
+    <div id="play" hidden>
+      <div class="head">
+        <h2 id="game-title"></h2>
+        <button type="button" id="game-back">Ander spel</button>
+      </div>
+      <div class="game">
+        <div class="stage" id="stage">
+          <div id="board"></div>
+          <div class="lock" id="lock" hidden>Je rijdt. Het spel staat op pauze.</div>
+        </div>
+        <div class="side">
+          <div><span class="score" id="score"></span><br><span class="muted" id="best"></span></div>
+          <p id="game-text" role="status"></p>
+          <button class="primary" type="button" id="game-new">Nieuw spel</button>
+          <div class="pad" id="pad">
+            <span></span><button type="button" data-dir="up" aria-label="Omhoog">↑</button><span></span>
+            <button type="button" data-dir="left" aria-label="Links">←</button>
+            <button type="button" data-dir="down" aria-label="Omlaag">↓</button>
+            <button type="button" data-dir="right" aria-label="Rechts">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
+<div id="player" hidden>
+  <div class="bar">
+    <div><strong id="player-name"></strong><span class="muted" id="player-state" role="status"></span></div>
+    <button type="button" id="player-button">Stoppen</button>
+  </div>
+</div>
+
 <script>
-// Vaste knoppen. Regel toevoegen of weghalen is genoeg om de pagina aan te passen.
-const LINKS = [
-  ['Startpagina', 'https://www.youtube.com/'],
-  ['Abonnementen', 'https://www.youtube.com/feed/subscriptions'],
-  ['Later bekijken', 'https://www.youtube.com/playlist?list=WL'],
-  ['Geschiedenis', 'https://www.youtube.com/feed/history'],
-  ['Afspeellijsten', 'https://www.youtube.com/feed/playlists'],
-  ['YouTube Music', 'https://music.youtube.com/'],
+// ---------------------------------------------------------------------------
+// Aanpassen: voeg hier een regel toe of haal er een weg. [naam, adres, kleur]
+// ---------------------------------------------------------------------------
+const WATCH = {
+  'YouTube': [
+    ['Startpagina', 'https://www.youtube.com/'],
+    ['Abonnementen', 'https://www.youtube.com/feed/subscriptions'],
+    ['Later bekijken', 'https://www.youtube.com/playlist?list=WL'],
+    ['Geschiedenis', 'https://www.youtube.com/feed/history'],
+  ],
+  'Films en series': [
+    ['Netflix', 'https://www.netflix.com/', '#b00710'],
+    ['Videoland', 'https://www.videoland.com/', '#a8123c'],
+    ['NPO Start', 'https://npo.nl/start', '#b8400a'],
+    ['Disney+', 'https://www.disneyplus.com/', '#143a8c'],
+    ['HBO Max', 'https://www.hbomax.com/', '#3d2596'],
+    ['Prime Video', 'https://www.primevideo.com/', '#0b5f9e'],
+    ['Apple TV', 'https://tv.apple.com/', '#45454c'],
+    ['SkyShowtime', 'https://www.skyshowtime.com/', '#5b2bb5'],
+    ['Viaplay', 'https://viaplay.com/', '#a01248'],
+    ['Pathé Thuis', 'https://www.pathe-thuis.nl/', '#7d5f00'],
+    ['KIJK', 'https://www.kijk.nl/', '#7a2596'],
+  ],
+  'Live tv en sport': [
+    ['Ziggo GO', 'https://www.ziggogo.tv/', '#ad4700'],
+    ['KPN TV', 'https://tv.kpn.com/', '#006b39'],
+    ['NLZIET', 'https://app.nlziet.nl/', '#00665c'],
+    ['NOS Live', 'https://nos.nl/live', '#b3261e'],
+    ['ESPN', 'https://www.espn.nl/', '#a30f0f'],
+    ['F1 TV', 'https://f1tv.formula1.com/', '#8f0a0a'],
+    ['Twitch', 'https://www.twitch.tv/', '#6335b8'],
+    ['Dumpert', 'https://www.dumpert.nl/', '#2f6814'],
+  ],
+  'Eigen films': [
+    ['Plex', 'https://app.plex.tv/desktop/', '#855600'],
+  ],
+};
+const MUSIC = [
+  ['Spotify', 'https://open.spotify.com/', '#146c36'],
+  ['YouTube Music', 'https://music.youtube.com/', '#b00710'],
+  ['Apple Music', 'https://music.apple.com/', '#a8123c'],
+  ['SoundCloud', 'https://soundcloud.com/', '#ad4700'],
+  ['NPO Luister', 'https://npo.nl/luister', '#b8400a'],
+];
+const NPO = 'https://icecast.omroep.nl/', STW = 'https://playerservices.streamtheworld.com/api/livestream-redirect/';
+const STATIONS = [
+  ['NPO Radio 1', NPO + 'radio1-bb-mp3'], ['NPO Radio 2', NPO + 'radio2-bb-mp3'], ['NPO 3FM', NPO + '3fm-bb-mp3'],
+  ['NPO Klassiek', NPO + 'radio4-bb-mp3'], ['NPO Radio 5', NPO + 'radio5-bb-mp3'], ['FunX', NPO + 'funx-bb-mp3'],
+  ['Radio 538', STW + 'RADIO538.mp3'], ['Qmusic', 'https://stream.qmusic.nl/qmusic/mp3'], ['Sky Radio', STW + 'SKYRADIO.mp3'],
+  ['Radio 10', STW + 'RADIO10.mp3'], ['Radio Veronica', STW + 'VERONICA.mp3'], ['Joe', 'https://stream.joe.nl/joe/mp3'],
+  ['100% NL', 'https://stream.100p.nl/100pctnl.mp3'], ['SLAM!', 'https://stream.slam.nl/slam_mp3'], ['KINK', STW + 'KINK.mp3'],
+  ['Sublime', 'https://stream.sublime.nl/web21_mp3'], ['BNR Nieuwsradio', 'https://stream.bnr.nl/bnr_mp3_128_20'],
 ];
 
+// --- Hulpjes ---
 const $ = id => document.getElementById(id);
+const make = (tag, props = {}, ...children) => {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...children);
+  return el;
+};
+const load = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
+
+function linkTile(name, url, color) {
+  const a = make('a', { className: 'tile', href: url, textContent: name });
+  if (color) a.style.setProperty('--c', color);
+  return make('li', {}, a);
+}
+function buttonTile(name, onclick) {
+  return make('li', {}, make('button', { className: 'tile', type: 'button', textContent: name, onclick }));
+}
+function group(title, items) {
+  return [make('h2', { textContent: title }), make('ul', { className: 'grid' }, ...items.map(item => linkTile(...item)))];
+}
 
 // --- Volledig scherm ---
 // De Tesla opent YouTube schermvullend. Via de doorverwijspagina van YouTube
@@ -134,113 +258,354 @@ try {
   if (full) sessionStorage.setItem('vol', '1');
   else full = sessionStorage.getItem('vol') === '1';
 } catch {}
-if (params.has('vol')) history.replaceState(null, '', location.pathname);
+if (params.has('vol')) history.replaceState(null, '', location.pathname + location.hash);
 $('fs').hidden = full;
-
-$('fs-button').addEventListener('click', () => {
+$('fs-button').onclick = () => {
   if (!location.protocol.startsWith('http')) {
     $('fs-help').textContent = 'Dit werkt pas als de pagina online staat.';
     return;
   }
-  const back = location.origin + location.pathname + '?vol=1';
+  const back = location.origin + location.pathname + '?vol=1' + location.hash;
   location.href = 'https://www.youtube.com/redirect?q=' + encodeURIComponent(back);
-});
+};
 
-// --- Tegels ---
-function tile(name, url) {
-  const li = document.createElement('li');
-  const a = document.createElement('a');
-  a.className = 'tile';
-  a.href = url;
-  a.textContent = name;
-  li.append(a);
-  return li;
+// --- Onderdelen ---
+const VIEWS = ['kijken', 'radio', 'spelletjes'];
+function showView() {
+  const view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : VIEWS[0];
+  for (const name of VIEWS) $('view-' + name).hidden = name !== view;
+  for (const a of document.querySelectorAll('nav a')) {
+    if (a.hash === '#' + view) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  if (view !== 'spelletjes') closeGame();
+  scrollTo(0, 0);
 }
-$('links').append(...LINKS.map(([name, url]) => tile(name, url)));
 
-// --- Eigen kanalen, bewaard in deze browser ---
-const KEY = 'mijn-youtube-kanalen';
-let own = [];
-try {
-  const saved = JSON.parse(localStorage.getItem(KEY));
-  if (Array.isArray(saved)) own = saved.filter(c => c && typeof c.name === 'string' && toYouTubeUrl(c.url));
-} catch {}
+// --- Kijken ---
+for (const [title, items] of Object.entries(WATCH)) $('watch').append(...group(title, items));
+$('music').append(...group('Muziek en podcasts', MUSIC));
+const jellyfin = buttonTile('Jellyfin instellen', () => {
+  openForm(true);
+  $('add-name').value = 'Jellyfin';
+  say('Vul het adres van je Jellyfin-server in. In de auto werkt alleen een adres dat ook buiten je huis bereikbaar is.');
+});
+$('watch').lastElementChild.append(jellyfin);
 
-function toYouTubeUrl(text) {
+// --- Mijn knoppen, bewaard in deze browser ---
+const KEY = 'mijn-knoppen';
+const savedButtons = load(KEY) || load('mijn-youtube-kanalen');
+let own = Array.isArray(savedButtons) ? savedButtons.filter(b => b && typeof b.name === 'string' && toUrl(b.url)) : [];
+
+function toUrl(text) {
   text = String(text || '').trim();
-  if (/^@\S+$/.test(text)) return 'https://www.youtube.com/' + text;
+  if (/^@[^\s/]+$/.test(text)) return 'https://www.youtube.com/' + text;
   try {
-    const url = new URL(/^https?:\/\//i.test(text) ? text : 'https://' + text);
-    const ok = url.hostname === 'youtu.be' || url.hostname === 'youtube.com' || url.hostname.endsWith('.youtube.com');
-    if (!ok) return null;
-    url.protocol = 'https:';
-    return url.href;
+    if (!/^https?:\/\//i.test(text)) {
+      // Een thuisserver (IP-adres of poortnummer) heeft meestal geen https.
+      const local = /^(\d{1,3}\.){3}\d{1,3}(?=[:/]|$)|^[^/]+:\d+/.test(text);
+      text = (local ? 'http://' : 'https://') + text;
+    }
+    const url = new URL(text);
+    return url.hostname.includes('.') || url.port ? url.href : null;
   } catch { return null; }
 }
-
-function nameFrom(url) {
-  const part = new URL(url).pathname.split('/')[1] || '';
-  try { return part.startsWith('@') ? decodeURIComponent(part) : 'YouTube-link'; }
-  catch { return part; }
+function nameFrom(address) {
+  const url = new URL(address);
+  const part = url.pathname.split('/')[1] || '';
+  if (part.startsWith('@')) { try { return decodeURIComponent(part); } catch { return part; } }
+  return url.hostname.replace(/^www\./, '');
 }
-
 function say(text, undo) {
   $('status').hidden = !text;
   $('status-text').textContent = text;
   $('undo').hidden = !undo;
   $('undo').onclick = undo || null;
 }
-
-function save() {
-  render();
-  try { localStorage.setItem(KEY, JSON.stringify(own)); return true; }
-  catch { return false; }
+function openForm(open) {
+  $('add').hidden = !open;
+  $('add-toggle').setAttribute('aria-expanded', open);
+  $('add-toggle').textContent = open ? 'Sluiten' : 'Knop toevoegen';
+  say('');
+  if (open) $('add-link').focus();
 }
-
-function render() {
+function saveOwn() { renderOwn(); return store(KEY, own); }
+function renderOwn() {
   $('empty').hidden = own.length > 0;
-  $('own').replaceChildren(...own.map((channel, index) => {
-    const li = tile(channel.name, channel.url);
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'remove';
-    remove.textContent = '×';
-    remove.setAttribute('aria-label', channel.name + ' verwijderen');
+  jellyfin.hidden = own.some(b => b.name === 'Jellyfin');
+  $('own').replaceChildren(...own.map((item, index) => {
+    const li = linkTile(item.name, item.url);
+    const remove = make('button', { type: 'button', className: 'remove', textContent: '×' });
+    remove.setAttribute('aria-label', item.name + ' verwijderen');
     remove.onclick = () => {
       own.splice(index, 1);
-      save();
-      say(channel.name + ' is verwijderd.', () => { own.splice(index, 0, channel); save(); say(''); });
+      saveOwn();
+      say(item.name + ' is verwijderd.', () => { own.splice(index, 0, item); saveOwn(); say(''); });
     };
     li.append(remove);
     return li;
   }));
 }
-
-$('add-toggle').addEventListener('click', () => {
-  const open = $('add').hidden;
-  $('add').hidden = !open;
-  $('add-toggle').setAttribute('aria-expanded', open);
-  $('add-toggle').textContent = open ? 'Sluiten' : 'Kanaal toevoegen';
-  say('');
-  if (open) $('add-link').focus();
-});
-
-$('add').addEventListener('submit', event => {
+$('add-toggle').onclick = () => openForm($('add').hidden);
+$('add').onsubmit = event => {
   event.preventDefault();
-  const url = toYouTubeUrl($('add-link').value);
+  const url = toUrl($('add-link').value);
   if (!url) {
-    say('Dat is geen YouTube-adres. Typ een kanaal met @ ervoor, of plak een link van youtube.com.');
+    say('Dat adres klopt niet. Typ bijvoorbeeld nos.nl, of een YouTube-kanaal met @ ervoor.');
     $('add-link').focus();
     return;
   }
   const name = $('add-name').value.trim() || nameFrom(url);
   own.push({ name, url });
-  const stored = save();
+  const stored = saveOwn();
   $('add').reset();
-  say(stored ? name + ' is toegevoegd.' : name + ' staat erbij, maar deze browser kan het niet bewaren.');
+  say(name + (stored ? ' is toegevoegd.' : ' staat erbij, maar deze browser kan het niet bewaren.'));
+};
+renderOwn();
+
+// --- Radio ---
+const audio = new Audio();
+audio.preload = 'none';
+let station = null, radioOn = false, radioTimer;
+
+$('stations').append(...STATIONS.map(item => buttonTile(item[0], () => playRadio(item))));
+function renderRadio(state) {
+  document.body.classList.toggle('playing', !!station);
+  $('player').hidden = !station;
+  $('player-name').textContent = station ? station[0] : '';
+  $('player-state').textContent = state;
+  $('player-button').textContent = radioOn ? 'Stoppen' : 'Afspelen';
+  for (const b of $('stations').querySelectorAll('button')) b.setAttribute('aria-pressed', radioOn && b.textContent === station[0]);
+}
+function playRadio(item) {
+  station = item;
+  radioOn = true;
+  renderRadio('Verbinden…');
+  clearTimeout(radioTimer);
+  radioTimer = setTimeout(radioFailed, 15000);
+  audio.src = item[1];
+  audio.play().catch(error => { if (error.name !== 'AbortError') radioFailed(); });
+  if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: item[0], artist: 'Live radio' });
+}
+// Stoppen sluit de stream, zodat je bij opnieuw afspelen weer live luistert.
+function stopRadio(state) {
+  radioOn = false;
+  clearTimeout(radioTimer);
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+  renderRadio(state);
+}
+function radioFailed() { if (radioOn) stopRadio('Deze zender doet het nu niet. Probeer een andere.'); }
+audio.onplaying = () => { clearTimeout(radioTimer); if (radioOn) renderRadio('Live'); };
+audio.onwaiting = () => { if (radioOn) $('player-state').textContent = 'Verbinden…'; };
+audio.onerror = radioFailed;
+$('player-button').onclick = () => radioOn ? stopRadio('Gestopt') : playRadio(station);
+
+// --- Spelletjes ---
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+let game = null, moving = false, watchId = null;
+
+// Pauzeert het spel als de auto rijdt (sneller dan ongeveer 7 km/u), als de locatie bekend is.
+function watchDriving() {
+  if (watchId !== null || !navigator.geolocation) return;
+  watchId = navigator.geolocation.watchPosition(
+    position => { moving = position.coords.speed > 2; $('lock').hidden = !moving; },
+    () => {}, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+}
+function openGame(name) {
+  closeGame();
+  $('menu').hidden = true;
+  $('play').hidden = false;
+  $('game-title').textContent = name;
+  $('best').textContent = $('game-text').textContent = '';
+  game = GAMES[name]();
+  $('pad').hidden = !game.move;
+  game.start();
+  watchDriving();
+}
+function closeGame() {
+  if (game && game.stop) game.stop();
+  game = null;
+  moving = false;
+  $('lock').hidden = true;
+  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  $('board').replaceChildren();
+  $('menu').hidden = false;
+  $('play').hidden = true;
+}
+function steer(dir) { if (game && game.move && !moving) game.move(dir); }
+function showScore(score, key) {
+  const best = Math.max(score, Number(load(key)) || 0);
+  store(key, best);
+  $('score').textContent = score;
+  $('best').textContent = 'Record: ' + best;
+}
+
+function game2048() {
+  const COLORS = { 2: '#3a3a42', 4: '#4a4456', 8: '#8a4a12', 16: '#9c3f10', 32: '#a8321a', 64: '#b3201f', 128: '#7d5f00', 256: '#6c6400', 512: '#2f6814', 1024: '#00665c', 2048: '#0b5f9e' };
+  const board = make('div', { className: 'board' });
+  let cells, score, over;
+  const spawn = () => {
+    const free = cells.flatMap((v, i) => v ? [] : [i]);
+    if (free.length) cells[free[Math.floor(Math.random() * free.length)]] = Math.random() < 0.9 ? 2 : 4;
+  };
+  const line = (dir, n) => [0, 1, 2, 3].map(i => ({ left: n * 4 + i, right: n * 4 + 3 - i, up: i * 4 + n, down: (3 - i) * 4 + n })[dir]);
+  const slide = dir => {
+    const next = cells.slice();
+    let gain = 0;
+    for (let n = 0; n < 4; n++) {
+      const idx = line(dir, n), values = idx.map(i => cells[i]).filter(Boolean), out = [];
+      while (values.length) {
+        const v = values.shift();
+        if (values[0] === v) { values.shift(); out.push(v * 2); gain += v * 2; } else out.push(v);
+      }
+      idx.forEach((i, k) => { next[i] = out[k] || 0; });
+    }
+    return { next, gain, changed: next.some((v, i) => v !== cells[i]) };
+  };
+  const draw = () => {
+    board.replaceChildren(...cells.map(v => {
+      const cell = make('div', { className: 'cell', textContent: v || '' });
+      if (v) cell.style.background = COLORS[v] || '#5b2bb5';
+      return cell;
+    }));
+    showScore(score, 'record-2048');
+  };
+  return {
+    start() {
+      cells = Array(16).fill(0); score = 0; over = false;
+      spawn(); spawn(); draw();
+      $('board').replaceChildren(board);
+      $('game-text').textContent = 'Veeg of gebruik de pijlen. Gelijke getallen smelten samen.';
+    },
+    move(dir) {
+      if (over) return;
+      const { next, gain, changed } = slide(dir);
+      if (!changed) return;
+      cells = next; score += gain;
+      spawn(); draw();
+      if (!Object.keys(DIRS).some(d => slide(d).changed)) { over = true; $('game-text').textContent = 'Geen zetten meer. Je score is ' + score + '.'; }
+    },
+  };
+}
+
+function gameSnake() {
+  const W = 20, H = 13, S = 40;
+  const canvas = make('canvas', { width: W * S, height: H * S });
+  const ctx = canvas.getContext('2d');
+  let snake, dir, queue, food, timer, running;
+  const at = (x, y) => p => p[0] === x && p[1] === y;
+  const placeFood = () => { do food = [Math.floor(Math.random() * W), Math.floor(Math.random() * H)]; while (snake.some(at(...food))); };
+  const draw = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ff5a4d';
+    ctx.beginPath(); ctx.arc((food[0] + .5) * S, (food[1] + .5) * S, S * .36, 0, 7); ctx.fill();
+    snake.forEach(([x, y], i) => { ctx.fillStyle = i ? '#4caf6a' : '#a6f0b8'; ctx.fillRect(x * S + 2, y * S + 2, S - 4, S - 4); });
+    showScore(snake.length - 3, 'record-snake');
+  };
+  const tick = () => {
+    if (!running || moving) return;
+    if (queue.length) dir = queue.shift();
+    const x = snake[0][0] + DIRS[dir][0], y = snake[0][1] + DIRS[dir][1];
+    const grows = at(x, y)(food);
+    const body = grows ? snake : snake.slice(0, -1);
+    if (x < 0 || y < 0 || x >= W || y >= H || body.some(at(x, y))) {
+      running = false;
+      $('game-text').textContent = 'Af! Je score is ' + (snake.length - 3) + '.';
+      return;
+    }
+    snake = [[x, y], ...body];
+    if (grows) placeFood();
+    draw();
+  };
+  return {
+    start() {
+      snake = [[6, 6], [5, 6], [4, 6]]; dir = 'right'; queue = []; running = false;
+      placeFood(); draw();
+      $('board').replaceChildren(canvas);
+      $('game-text').textContent = 'Veeg of tik op een pijl om te beginnen.';
+      clearInterval(timer);
+      timer = setInterval(tick, 170);
+    },
+    stop() { clearInterval(timer); },
+    move(next) {
+      if ($('game-text').textContent.startsWith('Af!')) return;
+      const last = queue[queue.length - 1] || dir;
+      const opposite = DIRS[next][0] === -DIRS[last][0] && DIRS[next][1] === -DIRS[last][1];
+      if (opposite) return;
+      if (next !== last && queue.length < 2) queue.push(next);
+      if (!running) { running = true; $('game-text').textContent = 'Eet de rode stippen en raak de rand niet.'; }
+    },
+  };
+}
+
+function gameMemory() {
+  const COLORS = ['#b00710', '#143a8c', '#146c36', '#7d5f00', '#6335b8', '#00665c', '#ad4700', '#a01248'];
+  const board = make('div', { className: 'board' });
+  let open, found, turns, timer;
+  const hide = card => { card.textContent = ''; card.style.background = ''; card.setAttribute('aria-label', 'Dichte kaart'); };
+  const flip = (card, i) => {
+    if (moving || timer || card.textContent) return;
+    card.textContent = 'ABCDEFGH'[i];
+    card.style.background = COLORS[i];
+    card.removeAttribute('aria-label');
+    open.push(card);
+    if (open.length < 2) return;
+    turns++;
+    $('score').textContent = turns + (turns === 1 ? ' beurt' : ' beurten');
+    const [a, b] = open;
+    open = [];
+    if (a.textContent !== b.textContent) { timer = setTimeout(() => { hide(a); hide(b); timer = null; }, 900); return; }
+    if (++found < 8) return;
+    const best = Math.min(turns, Number(load('record-memory')) || Infinity);
+    store('record-memory', best);
+    $('best').textContent = 'Record: ' + best + ' beurten';
+    $('game-text').textContent = 'Alles gevonden in ' + turns + ' beurten.';
+  };
+  return {
+    start() {
+      clearTimeout(timer); timer = null;
+      open = []; found = turns = 0;
+      const deck = [...Array(16).keys()].map(i => i % 8);
+      for (let i = 15; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+      board.replaceChildren(...deck.map(i => {
+        const card = make('button', { type: 'button', className: 'cell' });
+        hide(card);
+        card.onclick = () => flip(card, i);
+        return card;
+      }));
+      $('board').replaceChildren(board);
+      $('score').textContent = '0 beurten';
+      const best = Number(load('record-memory'));
+      $('best').textContent = best ? 'Record: ' + best + ' beurten' : '';
+      $('game-text').textContent = 'Zoek de acht paren.';
+    },
+    stop() { clearTimeout(timer); },
+  };
+}
+
+const GAMES = { '2048': game2048, 'Snake': gameSnake, 'Memory': gameMemory };
+$('games').append(...['2048', 'Snake', 'Memory'].map(name => buttonTile(name, () => openGame(name))));
+$('game-back').onclick = closeGame;
+$('game-new').onclick = () => { if (game && !moving) game.start(); };
+for (const b of $('pad').querySelectorAll('button')) b.onclick = () => steer(b.dataset.dir);
+addEventListener('keydown', event => {
+  const dir = event.key.startsWith('Arrow') && event.key.slice(5).toLowerCase();
+  if (dir && game && game.move) { event.preventDefault(); steer(dir); }
+});
+let touch = null;
+$('stage').onpointerdown = event => { touch = [event.clientX, event.clientY]; };
+addEventListener('pointerup', event => {
+  if (!touch) return;
+  const dx = event.clientX - touch[0], dy = event.clientY - touch[1];
+  touch = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
 });
 
-render();
+addEventListener('hashchange', showView);
+showView();
 </script>
 </body>
 </html>
