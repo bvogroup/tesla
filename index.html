@@ -104,8 +104,8 @@
 <main>
   <section id="view-kijken" aria-label="Kijken">
     <form id="search" action="https://www.youtube.com/results" method="get" role="search">
-      <input type="search" name="search_query" aria-label="Zoeken op YouTube" placeholder="Zoeken op YouTube" autocomplete="off" required>
-      <button class="primary" type="submit">Zoeken</button>
+      <input type="search" name="search_query" aria-label="Typ een webadres of zoek op YouTube" placeholder="Typ een webadres of zoek op YouTube" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <button class="primary" type="submit">Openen</button>
     </form>
     <div id="watch"></div>
 
@@ -310,6 +310,18 @@ function toUrl(text) {
     return url.hostname.includes('.') || url.port ? url.href : null;
   } catch { return null; }
 }
+// Een webadres (nos.nl, https://..., 192.168.1.20:8096) openen we direct; al het andere wordt een YouTube-zoekopdracht.
+function addressFrom(text) {
+  text = text.trim();
+  const isAddress = !/\s/.test(text) && /^https?:\/\/|^[^/?#]+\.[a-z]{2,}(?=[:/?#]|$)|^(\d{1,3}\.){3}\d{1,3}(?=[:/]|$)/i.test(text);
+  return isAddress ? toUrl(text) : null;
+}
+$('search').onsubmit = event => {
+  const address = addressFrom(event.target.elements.search_query.value);
+  if (!address) return;
+  event.preventDefault();
+  location.href = address;
+};
 function nameFrom(address) {
   const url = new URL(address);
   const part = url.pathname.split('/')[1] || '';
